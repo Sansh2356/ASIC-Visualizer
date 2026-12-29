@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useStore } from '../store/index.js';
 import { sha256Trace, dsha256, buildHeader, headerWithNonce, leadingZeroBits, toHex, GENESIS } from './sha256.js';
 
 const DEFAULT_FIELDS = { ...GENESIS };
@@ -86,7 +87,7 @@ export function useHashEngine() {
           setNonce(n);
           setMining(false);
           // Pulse scene ASIC on discovery
-          window.__scene?.pulseAsic(0xffd700, 800);
+          useStore.getState().pulseAsic(0xffd700, 800);
           return;
         }
         n++;

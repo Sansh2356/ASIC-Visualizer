@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BOARDS, GROUPS, ASICS, PKG, partCount } from '../data/index.js';
+import { shallow } from 'zustand/shallow';
 import { useStore } from '../store/index.js';
 
 // Seeded PRNG (mulberry32) for stable texture detail across loads
@@ -112,15 +113,10 @@ export class Scene {
     useStore.setState({ _objs: this.objs });
   }
 
-  select(ref, opts = {}) {
+  // Driven by the store: call useStore's select(), not this.
+  select(ref) {
     this.state.selected = ref;
-    if (ref) {
-      this._ensureVisibleFor(ref);
-      if (opts.fly) {
-        const o = this.objs[ref];
-        this._frameRefs([ref], o.side === 'bottom' ? 'bottom' : 'top');
-      }
-    }
+    if (ref) this._ensureVisibleFor(ref);
     if (useStore.getState().mode === 'free') {
       this.state.highlight = null;
     }
@@ -659,11 +655,9 @@ export class Scene {
     if (moved > 5) return;
     const ref = fromLabel || this._pick(e);
     if (ref) {
-      useStore.getState().select(ref);
-      this.select(ref, { fly: true });
+      useStore.getState().select(ref, { fly: true });
     } else if (useStore.getState().mode === 'free') {
       useStore.getState().select(null);
-      this.select(null);
     }
   }
 
@@ -859,8 +853,19 @@ export class Scene {
     sub(s => s.colorBy, v => { this.state.colorBy = v; this._applyHighlight(); });
     sub(s => s.explode, v => { this.state.explodeTarget = v ? 1 : 0; });
     sub(s => s.activeFlows, ids => this.applyFlows(ids));
-    sub(s => s.cameraView, name => this.setView(name));
-    sub(s => s.selected, ref => { this.state.selected = ref; this._applyHighlight(); this._updateLabels(); });
+    // One listener for both, so a click that selects and flies is applied once. Re-picking the
+    // selected part re-applies it, because a tour step may have moved the scene's selection.
+    this._unsubscribes.push(useStore.subscribe(
+      s => [s.selected, s.cameraReq],
+      ([ref, req], [prevRef, prevReq]) => {
+        const moved = req !== prevReq;
+        if (ref !== prevRef || (moved && req.ref)) this.select(ref);
+        if (!moved) return;
+        if (req.view) this.setView(req.view);
+        else if (this.objs[req.ref]) this._frameRefs([req.ref], this.objs[req.ref].side === 'bottom' ? 'bottom' : 'top');
+      },
+      { equalityFn: shallow },
+    ));
   }
 }
 

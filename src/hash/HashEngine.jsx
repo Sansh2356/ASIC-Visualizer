@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useStore } from '../store/index.js';
 import { useHashEngine } from './useHashEngine.js';
 import { u32hex } from './sha256.js';
 import './HashEngine.css';
@@ -58,7 +59,7 @@ function StepTab({ eng }) {
           setBlockIdx, setRound, playing, setPlaying, stepForward, stepBack, reset,
           pass, setPass } = eng;
 
-  const pulse = () => window.__scene?.pulseAsic(0x00ff88, 120);
+  const pulse = () => useStore.getState().pulseAsic(0x00ff88, 120);
 
   const handleStep = dir => {
     if (dir > 0) stepForward(); else stepBack();

@@ -38,7 +38,6 @@ function Resizer({ side, appRef }) {
 }
 
 export function App() {
-  const sceneRef = useRef(null);
   const appRef = useRef(null);
 
   // Restore saved sidebar widths
@@ -57,10 +56,7 @@ export function App() {
     const onHash = () => {
       const [boardId, ref] = location.hash.slice(1).split('/');
       if (BOARDS[boardId]) useStore.getState().setBoard(boardId);
-      if (ref) {
-        useStore.getState().select(ref);
-        sceneRef.current?.select(ref, { fly: true });
-      }
+      if (ref) useStore.getState().select(ref, { fly: true });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -77,13 +73,13 @@ export function App() {
   return (
     <div ref={appRef} className={`app${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <Header />
-      <Sidebar sceneRef={sceneRef} />
-      <Stage sceneRefOut={sceneRef}>
+      <Sidebar />
+      <Stage>
         {!sidebarCollapsed && <Resizer side="left" appRef={appRef} />}
         <Resizer side="right" appRef={appRef} />
       </Stage>
       <aside className="right" aria-label="Component inspector">
-        <Inspector sceneRef={sceneRef} />
+        <Inspector />
       </aside>
     </div>
   );

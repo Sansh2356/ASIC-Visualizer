@@ -13,7 +13,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 
 const SUBSYS_LABEL = { asic: 'Hashing', power: 'Power', control: 'Control', thermal: 'Thermal', io: 'I/O' };
 
-export function Inspector({ sceneRef }) {
+export function Inspector() {
   const boardId = useStore(s => s.boardId);
   const board = BOARDS[boardId];
   const selected = useStore(s => s.selected);
@@ -21,17 +21,12 @@ export function Inspector({ sceneRef }) {
   const mode = useStore(s => s.mode);
   const { select, setMode } = useStore.getState();
 
-  const handleSelect = (r, fly = false) => {
-    select(r);
-    sceneRef?.current?.select(r, { fly });
-  };
-
   // Tour takes over the right panel — canvas stays clear
   if (mode === 'tour') {
-    return <Tour sceneRef={sceneRef} />;
+    return <Tour />;
   }
   if (mode === 'assembly') {
-    return <Assembly sceneRef={sceneRef} />;
+    return <Assembly />;
   }
 
   if (!selected || !objs[selected]) {
@@ -43,7 +38,7 @@ export function Inspector({ sceneRef }) {
           onStartAssembly={() => setMode('assembly')}
           onOpenAsic={() => {
             const asic = board?.PARTS.find(p => p.mat === 'asic');
-            if (asic) handleSelect(asic.ref, true);
+            if (asic) select(asic.ref, { fly: true });
           }}
         />
       </div>
@@ -65,7 +60,7 @@ export function Inspector({ sceneRef }) {
       {d.part && <div className="pn">{d.part}{d.pkg ? ' · ' + d.pkg : ''}</div>}
       <PartTabs key={selected} d={d} board={board} boardId={boardId} />
       <p style={{ marginTop: 14 }}>
-        <button className="btn" onClick={() => handleSelect(null)}>← Board overview</button>
+        <button className="btn" onClick={() => select(null)}>← Board overview</button>
       </p>
     </div>
   );

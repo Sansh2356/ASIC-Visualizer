@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Scene } from './scene.js';
 import { useStore } from '../store/index.js';
 
 export function useScene(canvasRef, labelsRef, tipRef) {
-  const sceneRef = useRef(null);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     const labelsEl = labelsRef.current;
@@ -12,16 +10,16 @@ export function useScene(canvasRef, labelsRef, tipRef) {
     if (!canvas || !labelsEl || !tipEl) return;
 
     const sc = new Scene(canvas, labelsEl, tipEl);
-    sceneRef.current = sc;
 
     // Expose scene globally for debugging
     window.__scene = sc;
 
     sc.init();
+    useStore.setState({ _scene: sc });
 
     const { boardId, selected } = useStore.getState();
     sc.loadBoard(boardId);
-    if (selected) sc.select(selected, { fly: false });
+    if (selected) sc.select(selected);
 
     // First-visit guided tour
     if (!localStorage.getItem('asicv-visited')) {
@@ -29,8 +27,6 @@ export function useScene(canvasRef, labelsRef, tipRef) {
       useStore.getState().setMode('tour');
     }
 
-    return () => { sc.destroy(); sceneRef.current = null; };
+    return () => { sc.destroy(); useStore.setState({ _scene: null }); };
   }, []); // eslint-disable-line
-
-  return sceneRef;
 }

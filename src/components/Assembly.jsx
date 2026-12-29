@@ -11,7 +11,7 @@ function loadProgress(id) {
   } catch { return { idx: 0, done: [] }; }
 }
 
-export function Assembly({ sceneRef }) {
+export function Assembly() {
   const boardId = useStore(s => s.boardId);
   const board = BOARDS[boardId];
   const selected = useStore(s => s.selected);
@@ -30,11 +30,11 @@ export function Assembly({ sceneRef }) {
 
   // The checkboxes alone decide which parts are on the board.
   useEffect(() => {
-    if (steps) sceneRef?.current?.setTray(placedBy(steps, prog.done));
+    if (steps) useStore.getState()._scene?.setTray(placedBy(steps, prog.done));
   }, [prog.done, boardId]);
 
   useEffect(() => {
-    const sc = sceneRef?.current;
+    const sc = useStore.getState()._scene;
     if (!sc || !s) return;
     select(null);
     applyStep(sc, board, s);
@@ -46,7 +46,7 @@ export function Assembly({ sceneRef }) {
 
   // Leaving assembly mode: put the scene back the way the free-mode toggles say.
   useEffect(() => () => {
-    const sc = sceneRef?.current;
+    const sc = useStore.getState()._scene;
     if (!sc) return;
     sc.setTray(null);
     resetStep(sc);
