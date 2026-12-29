@@ -4,7 +4,7 @@ import { GROUPS } from '../data/index.js';
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-export function Sidebar({ sceneRef }) {
+export function Sidebar() {
   const board = useStore(s => BOARDS[s.boardId]);
   const selected = useStore(s => s.selected);
   const sidebarCollapsed = useStore(s => s.sidebarCollapsed);
@@ -53,10 +53,7 @@ export function Sidebar({ sceneRef }) {
                 key={v}
                 data-view={v}
                 aria-pressed={cameraView === v}
-                onClick={() => {
-                  setCameraView(v);
-                  sceneRef?.current?.setView(v);
-                }}
+                onClick={() => setCameraView(v)}
               >{v === 'iso' ? 'Isometric' : v === 'top' ? 'Top side' : v === 'bottom' ? 'Bottom side' : 'Edge on'}</button>
             ))}
           </div>
@@ -129,10 +126,7 @@ export function Sidebar({ sceneRef }) {
                     className="item"
                     data-ref={d.ref}
                     aria-current={d.ref === selected}
-                    onClick={() => {
-                      useStore.getState().select(d.ref);
-                      sceneRef?.current?.select(d.ref, { fly: true });
-                    }}
+                    onClick={() => useStore.getState().select(d.ref, { fly: true })}
                   >
                     <code>{d.ref}</code>
                     <span dangerouslySetInnerHTML={{ __html: esc(d.passive ? d.name + ' · ' + (d.netsStr || '') : d.name) }} />

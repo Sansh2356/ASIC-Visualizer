@@ -5,7 +5,7 @@ import { CompareTable } from './CompareTable.jsx';
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-export function Stage({ sceneRefOut, children }) {
+export function Stage({ children }) {
   const canvasRef = useRef(null);
   const labelsRef = useRef(null);
   const tipRef = useRef(null);
@@ -15,12 +15,7 @@ export function Stage({ sceneRefOut, children }) {
   const boardId = useStore(s => s.boardId);
   const flowLegend = useStore(s => s._flowLegend || []);
 
-  const sceneRef = useScene(canvasRef, labelsRef, tipRef);
-
-  // Expose the scene ref upward for Sidebar and Inspector
-  useEffect(() => {
-    if (sceneRefOut) sceneRefOut.current = sceneRef.current;
-  });
+  useScene(canvasRef, labelsRef, tipRef);
 
   // Block diagram rendering (not moved to React — use innerHTML like before)
   const diagramRef = useRef(null);
@@ -28,14 +23,12 @@ export function Stage({ sceneRefOut, children }) {
     if (pane !== 'diag' || !diagramRef.current) return;
     const d = diagramRef.current;
     if (d.dataset.built) return;
-    const sc = sceneRef.current;
-    if (!sc) return;
     const board = BOARDS[boardId];
     if (!board?.diagram) return;
-    d.innerHTML = diagramSVG(board, sc);
+    d.innerHTML = diagramSVG(board);
     d.dataset.built = '1';
     d.querySelectorAll('.blk').forEach(b => {
-      const open = () => { useStore.getState().setPane('board'); sc.select(b.dataset.ref, { fly: true }); useStore.getState().select(b.dataset.ref); };
+      const open = () => { useStore.getState().setPane('board'); useStore.getState().select(b.dataset.ref, { fly: true }); };
       b.addEventListener('click', open);
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
@@ -67,7 +60,7 @@ export function Stage({ sceneRefOut, children }) {
   );
 }
 
-function diagramSVG(board, sc) {
+function diagramSVG(board) {
   const D = board.diagram;
   const flowColor = id => {
     const cssV = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();

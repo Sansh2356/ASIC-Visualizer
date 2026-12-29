@@ -29,7 +29,7 @@ export function resetStep(sc) {
   if (sc.B?.oled) sc.setOledVisible(st.showOled);
 }
 
-export function Tour({ sceneRef }) {
+export function Tour() {
   const boardId = useStore(s => s.boardId);
   const board = BOARDS[boardId];
   const mode = useStore(s => s.mode);
@@ -37,14 +37,15 @@ export function Tour({ sceneRef }) {
   const { setMode, setTourIdx } = useStore.getState();
 
   useEffect(() => {
-    if (mode !== 'tour' || !board || !sceneRef?.current) return;
+    const sc = useStore.getState()._scene;
+    if (mode !== 'tour' || !board || !sc) return;
     const s = board.TOUR[tourIdx];
     if (!s) return;
 
-    applyStep(sceneRef.current, board, s);
+    applyStep(sc, board, s);
   }, [mode, tourIdx, boardId]);
 
-  useEffect(() => () => { if (sceneRef?.current) resetStep(sceneRef.current); }, []);
+  useEffect(() => () => { const sc = useStore.getState()._scene; if (sc) resetStep(sc); }, []);
 
   useEffect(() => {
     const onKey = e => {

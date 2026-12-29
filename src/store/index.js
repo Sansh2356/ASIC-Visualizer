@@ -56,6 +56,14 @@ export const useStore = create(
     // camera view preset
     cameraView: 'iso',
 
+    // where the camera should go: { view } or { ref }. A fresh object per request,
+    // so asking for the same view or part again still moves the camera.
+    cameraReq: null,
+
+    // the live Scene, set by useScene. For tour/assembly, which script the scene step by step;
+    // everything else goes through the store.
+    _scene: null,
+
     // theme: 'light' | 'dark' — default light unless user has pinned dark
     theme: storedTheme() || 'light',
 
@@ -66,6 +74,7 @@ export const useStore = create(
     setBoard(boardId) {
       if (!BOARDS[boardId]) return;
       const B = BOARDS[boardId];
+      const resetView = get().cameraView !== 'iso';
       const pw = B.FLOWS.find(f => /power|core/i.test(f.name)) || B.FLOWS[0];
       set({
         boardId,
@@ -74,6 +83,7 @@ export const useStore = create(
         activeFlows: pw ? [pw.id] : [],
         pane: 'board',
         cameraView: 'iso',
+        ...(resetView && { cameraReq: { view: 'iso' } }),
         showCool: false,
         explode: false,
         mode: 'free',
@@ -87,11 +97,12 @@ export const useStore = create(
     setMode(mode) { set({ mode, tourIdx: 0 }); },
     setTourIdx(i) { set({ tourIdx: i }); },
     setPane(pane) { set({ pane }); },
-    setCameraView(v) { set({ cameraView: v }); },
+    setCameraView(v) { set({ cameraView: v, cameraReq: { view: v } }); },
+    pulseAsic(color, ms) { get()._scene?.pulseAsic(color, ms); },
 
-    select(ref) {
+    select(ref, { fly = false } = {}) {
       const { boardId, mode } = get();
-      set({ selected: ref, highlight: null });
+      set({ selected: ref, highlight: null, ...(fly && ref && { cameraReq: { ref } }) });
       if (mode === 'free') {
         const newHash = ref ? `${boardId}/${ref}` : boardId;
         if (location.hash.slice(1) !== newHash) history.replaceState(null, '', '#' + newHash);
