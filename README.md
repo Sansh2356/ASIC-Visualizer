@@ -20,6 +20,7 @@ npm install
 npm run dev        # dev server at http://localhost:5173
 npm run build      # production build → dist/
 npm run preview    # preview the production build locally
+npm run check      # board data and assembly guide checks (also run on every PR)
 ```
 
 ## Tech stack

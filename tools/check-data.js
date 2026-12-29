@@ -7,7 +7,7 @@ import * as D from '../src/data/index.js';
 // every board file on disk must be imported by boards.js, or it silently never registers
 const dir = new URL('../src/data/', import.meta.url);
 const loaded = fs.readFileSync(new URL('boards.js', dir), 'utf8');
-const onDisk = fs.readdirSync(dir).filter(f=>f.endsWith('.js') && !['index.js','boards.js'].includes(f));
+const onDisk = fs.readdirSync(dir).filter(f=>f.endsWith('.js') && !['index.js','boards.js','assembly.js'].includes(f));
 
 const errors = [];
 const err = m => errors.push(m);
@@ -26,7 +26,7 @@ Object.values(D.BOARDS).forEach(B=>{
   if(!D.ASICS[B.asic.chip]) E(`unknown asic chip ${B.asic.chip}`);
   if(!B.asic.freqs.includes(B.asic.def)) E('asic.def must be one of asic.freqs');
 
-  // refs: unique across every table, plus the objects app.js adds
+  // refs: unique across every table, plus the objects scene.js adds
   const refs = [...B.PARTS.map(p=>p.ref), ...B.PASSIVES.map(p=>p[0]), ...B.TPS.map(t=>t[0]), ...B.HOLES.map(h=>h[0]), ...B.COOLERS.map(c=>c.ref), ...(B.oled ? ['DSP1'] : [])];
   const seen = new Set();
   refs.forEach(r=>{ if(seen.has(r)) E(`duplicate ref ${r}`); seen.add(r); });

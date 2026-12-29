@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Dumps footprints from a .kicad_pcb as JSON, to help write a board file in js/boards/.
+/* Dumps footprints from a .kicad_pcb as JSON, to help write a board file in src/data/.
    Run: node tools/kicad-extract.js board.kicad_pcb [--refs U,J,L] > footprints.json
    Each footprint: ref, value, lib footprint, KiCad x/y/rot, layer (F/B), dnp/bom flags, pad nets.
    Also prints the Edge.Cuts bounding box and mounting holes (footprints with no ref letter class). */

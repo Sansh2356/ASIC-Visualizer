@@ -28,7 +28,7 @@ jobs:
           node-version: 22
 
       - name: Check board data
-        run: node tools/check-data.js
+        run: npm run check
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
